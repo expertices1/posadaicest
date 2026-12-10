@@ -1,0 +1,110 @@
+:root {
+  --primary: #f6cb71;
+  --secondary: #17274a;
+  --background: #f7f5ee;
+  --text: #14213d;
+  --muted: color-mix(in srgb, var(--text) 72%, var(--background));
+  --line: color-mix(in srgb, var(--text) 17%, var(--background));
+  --surface: color-mix(in srgb, var(--background) 83%, white);
+  --on-primary: #14213d;
+  --ratio: 0.5625;
+  font-family: 'Aptos', 'Segoe UI', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+  color-scheme: light;
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { min-width: 0; margin: 0; }
+h1, p, figure { margin: 0; }
+img, svg { display: block; }
+svg { width: 22px; height: 22px; flex: none; }
+button, select, input { font: inherit; color: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button, select, a[href], input[type='range'] { cursor: pointer; }
+button:disabled, select:disabled, input:disabled { cursor: default; opacity: .52; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+}
+h1:focus { outline: none; }
+a { color: inherit; }
+.shell {
+  width: min(100%, 1280px);
+  margin: 0 auto;
+  padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.masthead, .footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.masthead {
+  min-height: 76px;
+  padding-block: max(12px, env(safe-area-inset-top)) 12px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 760; font-size: 1.12rem; letter-spacing: -.035em; }
+.brand img { object-fit: contain; flex: none; }
+.event-mark {
+  padding-left: 12px;
+  border-left: 2px solid var(--primary);
+  color: var(--muted);
+  text-align: right;
+  font-size: .81rem;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+main { flex: 1; }
+.footer {
+  justify-content: flex-start;
+  min-height: 57px;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .82rem;
+}
+.footer:has(a[hidden]) .footer-separator { display: none; }
+.footer-separator { width: 14px; height: 1px; background: var(--line); }
+.button, .icon-button, .text-button {
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: background-color .18s, border-color .18s, transform .18s;
+}
+.button { padding: 10px 16px; border-radius: 9px; text-align: center; }
+.primary { color: var(--on-primary); background: var(--primary); }
+.secondary, .icon-button { background: var(--surface); border-color: var(--line); }
+.icon-button { border-radius: 9px; padding: 0; width: 48px; flex: none; }
+.icon-button svg { width: 20px; height: 20px; }
+.text-button { padding: 0 4px; text-decoration: underline; text-underline-offset: .2em; background: transparent; font-size: .92rem; }
+.button:active:not(:disabled), .icon-button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+@media (hover: hover) {
+  .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 88%, var(--text)); }
+  .secondary:hover:not(:disabled), .icon-button:hover:not(:disabled) { border-color: var(--text); }
+}
+.notice {
+  color: var(--text);
+  line-height: 1.55;
+  background: var(--surface);
+  border-left: 3px solid var(--primary);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  font-size: .92rem;
+}
+@media (min-width: 760px) {
+  .shell { padding-inline: max(38px, env(safe-area-inset-left)) max(38px, env(safe-area-inset-right)); }
+  .masthead { min-height: 87px; }
+  .footer { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

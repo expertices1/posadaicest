@@ -1,0 +1,25 @@
+export const campaign = {
+  name: 'Posada ICEST 2026',
+  appName: 'Foto Booth',
+  headingLead: 'Posada',
+  headingFocus: 'ICEST',
+  welcome: 'Celebra la posada con una foto en el marco oficial del evento. Llévate el recuerdo y compártelo con tus amigos.',
+  logo: './assets/branding/logo.svg',
+  frame: './assets/frames/frame.png',
+  // Opcional. Debe ser el mismo marco, reducido proporcionalmente.
+  framePreview: './assets/frames/frame-preview.png',
+  frameMobile: './assets/frames/frame-mobile.png',
+  frameLabel: 'Marco oficial',
+  primary: '#f6cb71',
+  secondary: '#17274a',
+  background: '#f7f5ee',
+  text: '#14213d',
+  filename: 'posada-icest-2026',
+  exportFormat: 'jpeg',
+  jpegQuality: 0.95,
+  shareText: 'Mi foto de la Posada ICEST 2026',
+  hashtag: '#PosadaICEST2026',
+  institution: null, // { label: 'Sitio institucional', href: 'https://…' }
+  galleryEnabled: true,
+  timerEnabled: true,
+};
