@@ -5,13 +5,11 @@ import { configureDownload, disposeResult, makeResult } from './download.js';
 import { createEditor, decodeLocalImage } from './image-editor.js';
 import { canSharePhoto, sharePhoto, shareUnavailable } from './sharing.js';
 import { beginOperation, isCurrent, state } from './state.js';
-import { clearCanvas, contrastColor, loadImage, simpleRatio } from './utils.js';
+import { clearCanvas, contrastColor, loadImage } from './utils.js';
 
 const byId = (id) => document.getElementById(id);
 const ids = [
-  'welcome', 'workspace', 'brand-logo', 'app-name', 'event-name', 'welcome-title', 'welcome-text',
-  'footer-event', 'institution', 'welcome-frame', 'frame-label', 'frame-ratio', 'open-camera',
-  'welcome-notice', 'work-notice', 'work-title', 'back', 'camera-state', 'camera-label',
+  'welcome', 'workspace', 'open-camera', 'work-notice', 'work-title', 'back',
   'viewfinder', 'video', 'editor-preview', 'work-frame', 'result-img', 'view-message',
   'view-message-text', 'countdown', 'flash', 'camera-panel', 'camera-options', 'timer-control',
   'timer', 'switch-camera', 'shutter', 'cancel-timer', 'camera-recovery',
@@ -22,24 +20,13 @@ const ui = Object.fromEntries(ids.map(id => [id.replace(/-([a-z])/g, (_, char) =
 const galleries = [...document.querySelectorAll('[data-gallery]')];
 const moves = [...document.querySelectorAll('[data-move]')];
 const titles = { camera: 'Cámara', editor: 'Ajustar fotografía', result: 'Tu fotografía' };
-const cameraLabels = { opening: 'Abriendo', ready: 'Activa', error: 'No disponible', paused: 'En pausa', stopped: 'Capturada' };
 const preferredFormat = campaign.exportFormat === 'png' ? 'png' : 'jpeg';
 const camera = createCamera(ui.video, () => pauseCamera('Se interrumpió la cámara. Puedes volver a abrirla.'));
 let timerId = 0;
 
 function applyCampaign() {
   document.title = campaign.appName + ' · ' + campaign.name;
-  ui.brandLogo.src = campaign.logo;
   document.querySelector('link[rel="icon"]').href = campaign.logo;
-  ui.appName.textContent = campaign.appName;
-  ui.eventName.textContent = campaign.name;
-  ui.footerEvent.textContent = campaign.name;
-  ui.welcomeTitle.querySelector('em').textContent = campaign.headingLead || campaign.name;
-  const focus = ui.welcomeTitle.querySelector('strong');
-  focus.firstChild.textContent = campaign.headingFocus || '';
-  focus.hidden = !campaign.headingFocus;
-  ui.welcomeText.textContent = campaign.welcome;
-
   const root = document.documentElement;
   for (const token of ['primary', 'secondary', 'background', 'text']) {
     root.style.setProperty('--' + token, campaign[token]);
@@ -47,14 +34,6 @@ function applyCampaign() {
   root.style.setProperty('--on-primary', contrastColor(campaign.primary));
   document.querySelector('meta[name="theme-color"]').content = campaign.background;
 
-  if (campaign.institution) {
-    const institution = new URL(campaign.institution.href, location.href);
-    if (['https:', 'http:'].includes(institution.protocol)) {
-      ui.institution.href = institution.href;
-      ui.institution.textContent = campaign.institution.label;
-      ui.institution.hidden = false;
-    }
-  }
   ui.timerControl.hidden = !campaign.timerEnabled;
 }
 
@@ -74,13 +53,9 @@ function render() {
   const locked = state.busy || state.countdown > 0;
   const canCapture = cameraReady && state.frameReady && !locked;
   ui.welcome.hidden = !welcome;
-  ui.workspace.hidden = welcome;
-  if (!welcome) ui.workTitle.textContent = titles[state.screen];
-  ui.back.setAttribute('aria-label', 'Volver a inicio');
-  ui.cameraState.hidden = !taking;
-  ui.cameraState.dataset.ready = cameraReady;
-  ui.cameraLabel.textContent = cameraLabels[state.cameraStatus] || '';
-
+  ui.workspace.dataset.screen = state.screen;
+  ui.workTitle.textContent = titles[state.screen] || campaign.name;
+  ui.back.hidden = welcome || result;
   ui.openCamera.disabled = state.frameError || state.busy;
   for (const button of galleries) {
     button.hidden = !campaign.galleryEnabled;
@@ -102,7 +77,7 @@ function render() {
   ui.viewMessage.hidden = !viewMessage;
 
   ui.cameraPanel.hidden = !taking;
-  ui.cameraOptions.hidden = cameraProblem;
+  ui.cameraOptions.hidden = cameraProblem || state.countdown > 0 || (!campaign.timerEnabled && !campaign.galleryEnabled);
   ui.shutter.parentElement.hidden = cameraProblem;
   ui.cameraRecovery.hidden = !cameraProblem;
   ui.switchCamera.disabled = !cameraReady || !state.cameraCanSwitch || locked;
@@ -114,15 +89,15 @@ function render() {
   ui.editorPanel.hidden = !editing;
   for (const button of [...moves, ui.zoom, ui.reset, ui.confirm]) button.disabled = locked || !state.frameReady;
   ui.resultPanel.hidden = !result;
-  showNotice(ui.welcomeNotice, welcome ? state.notice : '');
-  showNotice(ui.workNotice, welcome ? '' : state.notice);
+  showNotice(ui.workNotice, state.notice);
 }
 
 function changeScreen(screen) {
   state.screen = screen;
   render();
   window.scrollTo(0, 0);
-  (screen === 'welcome' ? ui.welcomeTitle : ui.workTitle).focus({ preventScroll: true });
+  for (const menu of document.querySelectorAll('details[open]')) menu.open = false;
+  ui.workTitle.focus({ preventScroll: true });
 }
 
 async function initializeFrame() {
@@ -140,18 +115,11 @@ async function initializeFrame() {
     const { naturalWidth: width, naturalHeight: height } = frame;
     state.frame = frame;
     document.documentElement.style.setProperty('--ratio', width / height);
-    const loaded = [ui.welcomeFrame, ui.workFrame].map(async image => {
-      image.src = frame.src;
-      if (typeof image.decode === 'function') await image.decode();
-    });
-    await Promise.all(loaded);
-    ui.welcomeFrame.hidden = false;
-    ui.frameRatio.textContent = simpleRatio(width, height);
-    ui.frameLabel.textContent = campaign.frameLabel || 'Vista previa del marco';
+    ui.workFrame.src = frame.src;
+    await ui.workFrame.decode();
     state.frameReady = true;
   } catch {
     state.frameError = true;
-    ui.frameLabel.textContent = 'Marco no disponible';
     if (state.screen === 'camera') goHome();
     state.notice = 'El marco no se pudo cargar. Recarga esta página para intentarlo de nuevo.';
   }
@@ -402,6 +370,22 @@ ui.again.addEventListener('click', () => openCamera());
 ui.retryCamera.addEventListener('click', () => openCamera(state.facing));
 ui.switchCamera.addEventListener('click', () => openCamera(state.facing === 'user' ? 'environment' : 'user', true));
 ui.shutter.addEventListener('click', startCountdown);
+function closeOptions() {
+  const menu = document.querySelector('details[open]');
+  if (menu) menu.open = false;
+}
+
+ui.timer.addEventListener('change', closeOptions);
+document.addEventListener('click', event => {
+  if (!event.target.closest('details')) closeOptions();
+});
+document.addEventListener('keydown', event => {
+  const menu = document.querySelector('details[open]');
+  if (event.key === 'Escape' && menu) {
+    closeOptions();
+    menu.querySelector('summary').focus();
+  }
+});
 ui.cancelTimer.addEventListener('click', () => {
   cancelCountdown();
   state.notice = 'Temporizador cancelado.';

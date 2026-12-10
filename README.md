@@ -1,6 +1,6 @@
 # Foto Booth de Posada ICEST 2026
 
-Cabina fotográfica estática para tomar una foto o encuadrar una imagen del dispositivo con el marco oficial del evento. La cámara se solicita al seleccionar **Tomar fotografía**. Las fotografías se procesan localmente mediante Canvas y se pueden guardar en JPEG o PNG.
+Cabina fotográfica estática para tomar una foto o encuadrar una imagen del dispositivo con el marco oficial del evento. La cámara se solicita al seleccionar **Abrir cámara**. Las fotografías se procesan localmente mediante Canvas y se pueden guardar en JPEG o PNG.
 
 ## Ejecutar en el equipo
 
@@ -14,7 +14,7 @@ Abre [http://localhost:4173/posadaicest/](http://localhost:4173/posadaicest/). E
 
 ## Personalizar la campaña
 
-Edita [config/campaign.js](config/campaign.js) para cambiar el nombre del evento y de la aplicación, título, introducción, logotipo, colores, marco, nombre de archivo, formato inicial y calidad JPEG. También puedes editar el texto y hashtag de compartir, habilitar un enlace institucional y activar o desactivar la galería y el temporizador. Usa colores hexadecimales de seis dígitos y rutas relativas a la raíz del proyecto. El encabezado, las acciones y los colores se actualizan desde esta configuración.
+Edita [config/campaign.js](config/campaign.js) para cambiar el nombre del evento y de la aplicación, icono de la pestaña, colores, marco, nombre de archivo, formato inicial y calidad JPEG. También puedes editar el texto y hashtag de compartir, activar o desactivar la galería y el temporizador. Usa colores hexadecimales de seis dígitos y rutas relativas a la raíz del proyecto. El visor se mantiene en el mismo lugar al abrir la cámara, disparar y descargar. El menú ••• reúne las opciones secundarias.
 
 - Sustituye [assets/frames/frame.png](assets/frames/frame.png) por el PNG con transparencia. La aplicación lee sus dimensiones y adapta el visor a la proporción.
 - Configura `framePreview` para una copia ligera que acelere la primera carga y `frameMobile` para una copia de exportación que reduzca el uso de memoria. Ambas deben ser reducciones proporcionales del mismo PNG. Cuando sustituyas el PNG principal, actualiza las copias o establece ambas opciones en `null`.

@@ -185,7 +185,7 @@ test('Chromium verifica campaña, edición, exportación, cámara y recuperació
     { width, height, deviceScaleFactor: 1, mobile });
   const open = async () => {
     await send('Page.navigate', { url });
-    await until(visible('welcome-frame'));
+    await until(visible('work-frame'));
   };
 
   async function resultInfo() {
@@ -221,7 +221,7 @@ test('Chromium verifica campaña, edición, exportación, cámara y recuperació
     await viewport(360, 780, true);
     await open();
     assert.equal(await evaluate('testMedia.requests.length'), 0);
-    assert.equal(await evaluate('document.getElementById("frame-ratio").textContent'), '9:16');
+    assert.equal(await evaluate('document.getElementById("work-frame").naturalWidth / document.getElementById("work-frame").naturalHeight'), 9 / 16);
     assert.equal(await evaluate('document.documentElement.scrollWidth'), 360);
     assert.ok(requests.some(item => item.path.endsWith('frame-preview.png')));
     assert.ok(!requests.some(item => /frame(-mobile)?\.png$/.test(item.path)));
@@ -229,7 +229,7 @@ test('Chromium verifica campaña, edición, exportación, cámara y recuperació
 
   await t.test('galería, botones, gesto táctil, JPEG, PNG y archivos preparados', async () => {
     await evaluate('testMedia.coarse = true; choosePhoto(true)');
-    await until('document.getElementById("welcome-notice").textContent.includes("HEIC")');
+    await until('document.getElementById("work-notice").textContent.includes("HEIC")');
     await evaluate('choosePhoto()');
     await until(visible('editor-panel'));
     await until('document.getElementById("editor-preview").width > 1');
@@ -245,6 +245,7 @@ test('Chromium verifica campaña, edición, exportación, cámara y recuperació
     ] });
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert.ok(await evaluate('Number(document.getElementById("zoom").value) > 1'));
+    await evaluate('document.querySelector("#editor-panel summary").click()');
     await click('reset');
     assert.equal(await evaluate('document.getElementById("zoom-value").value'), '100%');
     await evaluate(`(() => {
@@ -258,12 +259,14 @@ test('Chromium verifica campaña, edición, exportación, cámara y recuperació
       const canvas = document.getElementById('editor-preview');
       return [...canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data];
     })()`);
+    await evaluate('document.querySelector("#editor-panel details").open = false');
     await click('confirm');
     await until(visible('result-panel'), 30000);
     const jpeg = await resultInfo();
     assert.deepEqual(jpeg.dimensions, [2250, 4000]);
     assert.equal(jpeg.mime, 'image/jpeg');
     assert.match(jpeg.filename, /^posada-icest-2026-\d{8}-\d{6}-\d{3}\.jpg$/);
+    await evaluate('document.querySelector("#result-panel details").open = true');
     await select('format', 'png');
     const png = await resultInfo();
     assert.equal(png.mime, 'image/png');
@@ -363,7 +366,7 @@ test('Chromium verifica campaña, edición, exportación, cámara y recuperació
     fixture = await framePng(160, 90);
     await viewport(780, 360, true);
     await open();
-    assert.equal(await evaluate('document.getElementById("frame-ratio").textContent'), '16:9');
+    assert.equal(await evaluate('document.getElementById("work-frame").naturalWidth / document.getElementById("work-frame").naturalHeight'), 16 / 9);
     await evaluate('testMedia.behavior = "denied"');
     await click('open-camera');
     await until('document.getElementById("work-notice").textContent.includes("permiso")');
@@ -378,7 +381,7 @@ test('Chromium verifica campaña, edición, exportación, cámara y recuperació
     assert.deepEqual((await resultInfo()).dimensions, [160, 90]);
     fixture = 'missing';
     await send('Page.navigate', { url });
-    await until('document.getElementById("welcome-notice")?.textContent.includes("no se pudo cargar")');
+    await until('document.getElementById("work-notice")?.textContent.includes("no se pudo cargar")');
     assert.equal(await evaluate('document.getElementById("open-camera").disabled'), true);
   });
 
